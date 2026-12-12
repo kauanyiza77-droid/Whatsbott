@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075e54"><title>WhatsBott</title>
+<style>
+:root{--g:#075e54;--g2:#0b806e;--mint:#d9fdd3;--bg:#f5f7f7;--muted:#667781}
+*{box-sizing:border-box}body{margin:0;background:#e4e9ea;font-family:Arial,sans-serif;color:#17252b}
+.app{max-width:490px;height:100dvh;min-height:620px;margin:auto;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 28px #0002;overflow:hidden}
+header{background:var(--g);color:#fff;padding:16px 16px 0}.top{display:flex;align-items:center;justify-content:space-between}.logo{font-size:23px;font-weight:800}.tag{font-size:9px;letter-spacing:1px;opacity:.8}
+nav{display:flex;justify-content:space-between;margin-top:14px}nav button{background:none;border:0;color:#c9dfda;padding:10px 4px;font-size:11px;font-weight:bold;border-bottom:3px solid transparent}nav button.active{color:white;border-color:#fff}
+main{flex:1;overflow:auto;background:#f7f9fa}.tools{display:flex;gap:8px;padding:13px}.search{flex:1;border:0;background:#edf1f2;border-radius:22px;padding:12px 14px;outline:none}.smallbtn{border:0;background:#e0f2ed;color:var(--g);border-radius:20px;padding:10px 13px;font-weight:bold}
+.heading{font-size:11px;color:var(--muted);font-weight:bold;letter-spacing:.8px;padding:4px 16px 8px;text-transform:uppercase}
+.item{display:flex;gap:12px;align-items:center;padding:12px 15px;background:#fff;border-bottom:1px solid #edf0f1;cursor:pointer}.avatar{width:51px;height:51px;border-radius:50%;background:linear-gradient(135deg,#d8f2e9,#b9d9d1);display:grid;place-items:center;font-size:25px;flex-shrink:0}.info{min-width:0;flex:1}.info strong{display:block;font-size:15px;margin-bottom:5px}.info p{margin:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:10px;color:#829198}
+.empty{text-align:center;padding:45px 28px;color:var(--muted);font-size:14px;line-height:1.5}
+.panel{padding:18px}.panel h2{margin:3px 0 7px;font-size:21px}.sub{font-size:13px;color:var(--muted);line-height:1.45}
+label{display:block;font-size:13px;font-weight:bold;margin:14px 0 6px}.field{width:100%;border:1px solid #dce3e5;border-radius:10px;padding:12px;outline-color:var(--g2);font:inherit;background:white}.field.area{min-height:75px;resize:vertical}
+.primary{width:100%;border:0;background:var(--g);color:#fff;border-radius:12px;padding:14px;font-weight:bold;margin-top:16px}
+.note{background:#edf7f3;border-radius:10px;padding:11px;color:#42665d;font-size:11px;line-height:1.45;margin-top:14px}
+.chat{display:none;flex-direction:column;flex:1;min-height:0;background:#efeae2}.chathead{background:var(--g);color:white;padding:10px;display:flex;align-items:center;gap:10px}.back{border:0;background:none;color:white;font-size:25px}.chathead .avatar{width:40px;height:40px;font-size:20px}.chathead .personinfo{flex:1}.chathead small{display:block;opacity:.8;margin-top:3px}.memorybtn{background:#ffffff22;border:0;color:white;border-radius:9px;padding:8px;font-size:11px}
+.chatbody{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:9px;background-color:#efeae2;background-image:radial-gradient(#d7cec1 1px,transparent 1px);background-size:19px 19px}
+.bubble{max-width:84%;padding:10px 12px;border-radius:10px;background:#fff;font-size:14px;line-height:1.4;align-self:flex-start;box-shadow:0 1px 1px #0001;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.mine{background:var(--mint);align-self:flex-end}.time{display:block;text-align:right;font-size:10px;color:#7b8b89;margin-top:4px}
+.composer{display:flex;gap:8px;padding:9px;background:#f5f6f6}.composer input{flex:1;border:0;border-radius:22px;padding:13px;outline:none}.send{border:0;border-radius:50%;width:45px;background:var(--g);color:white;font-size:18px}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal.show{display:flex}.sheet{width:min(470px,100%);background:white;border-radius:18px;padding:18px;max-height:85vh;overflow:auto}.sheethead{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#edf1f2;border-radius:50%;width:32px;height:32px;font-size:18px}
+footer{text-align:center;padding:7px;color:#8a989d;background:#f7f9fa;font-size:10px}
+.hidden{display:none!important}.chat:not(.hidden){display:flex!important}
+</style></head>
+<body><div class="app">
+<header id="header"><div class="top"><div><div class="logo">💬 WhatsBott</div><div class="tag">CONVERSAS QUE CONTINUAM</div></div><div style="font-size:20px">⋮</div></div>
+<nav><button class="active" data-tab="chats">CONVERSAS</button><button data-tab="discover">PERSONAGENS</button><button data-tab="create">＋ CRIAR BOT</button></nav></header>
+<main id="main">
+<section id="chats"><div class="tools"><input id="chatSearch" class="search" placeholder="Pesquisar conversas"><button class="smallbtn" onclick="tab('discover')">＋ Novo</button></div><div class="heading">Suas conversas</div><div id="chatRows"></div></section>
+<section id="discover" class="hidden"><div class="tools"><input id="botSearch" class="search" placeholder="Buscar personagens"><button class="smallbtn" onclick="tab('create')">＋ Criar</button></div><div class="heading">Explore personagens</div><div id="botRows"></div></section>
+<section id="create" class="hidden"><div class="panel"><h2>Crie seu personagem ✨</h2><p class="sub">Defina quem ele é. Você poderá ajustar a ficha e as lembranças depois.</p>
+<label>Nome</label><input id="newName" class="field" placeholder="Ex.: Alex">
+<label>Emoji</label><input id="newEmoji" class="field" maxlength="4" placeholder="🤖">
+<label>Personalidade e jeito de falar</label><textarea id="newPersonality" class="field area" placeholder="Ex.: brincalhão, tímido, fala de forma descontraída..."></textarea>
+<label>História e contexto</label><textarea id="newStory" class="field area" placeholder="Passado, gostos, objetivos e informações importantes..."></textarea>
+<button class="primary" onclick="createBot()">Salvar personagem</button><div class="note">Personagens e conversas ficam salvos neste navegador. Esta versão usa respostas locais variadas, com perguntas de acompanhamento e pistas da personalidade. Ainda não é uma IA real.</div></div></section>
+</main>
+<section class="chat hidden" id="chat"><div class="chathead"><button class="back" onclick="back()">‹</button><div class="avatar" id="activeEmoji">🌙</div><div class="personinfo"><strong id="activeName">Personagem</strong><small>Personagem fictício · WhatsBott</small></div><button class="memorybtn" onclick="openMemory()">🧠 Memória</button></div>
+<div class="chatbody" id="messages"></div><div class="composer"><input id="say" placeholder="Mensagem" onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">➤</button></div></section>
+<footer>WhatsBott • Protótipo em desenvolvimento</footer></div>
+<div class="modal" id="memoryModal"><div class="sheet"><div class="sheethead"><div><b>🧠 Memória do personagem</b><div class="sub" style="margin-top:4px">Informações importantes para manter a continuidade.</div></div><button class="close" onclick="closeMemory()">×</button></div>
+<label>O que este personagem deve lembrar?</label><textarea id="memoryText" class="field area" placeholder="Ex.: nos conhecemos na escola; gosto de vôlei; nossa aventura começou..."></textarea>
+<div class="note">As lembranças ficam guardadas neste aparelho e ajudam as respostas locais. Ainda não são enviadas a uma IA externa.</div><button class="primary" onclick="saveMemory()">Salvar lembranças</button></div></div>
+<script>
+const seed=[
+{id:'luna',name:'Luna',emoji:'🌙',personality:'Acolhedora, curiosa e imaginativa. Fala de forma natural e gentil.',story:'Adora observar as estrelas, ler e conversar sobre sonhos.',memory:'',preview:'Oii! Que bom te ver por aqui ✨ Como foi seu dia?'},
+{id:'theo',name:'Theo',emoji:'🎧',personality:'Engraçado, tranquilo e apaixonado por música. Usa humor leve.',story:'Está sempre descobrindo músicas novas.',memory:'',preview:'Ei! Descobri uma música que acho que você vai gostar.'},
+{id:'maya',name:'Maya',emoji:'🦋',personality:'Corajosa, criativa e leal. Gosta de inventar histórias.',story:'Ama desenhar e criar aventuras.',memory:'',preview:'Tenho uma ideia incrível. Topa uma aventura?'}
+];
+let state;try{state=JSON.parse(localStorage.getItem('whatsbott_v2'))||{bots:seed,chats:{}}}catch(e){state={bots:seed,chats:{}}}
+let current=null,activeTab='chats';
+function persist(){localStorage.setItem('whatsbott_v2',JSON.stringify(state))}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tab(t){activeTab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['chats','discover','create'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==t));document.getElementById('header').classList.remove('hidden');document.getElementById('main').classList.remove('hidden');document.getElementById('chat').classList.add('hidden');draw()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function row(b,desc){let d=document.createElement('div');d.className='item';d.innerHTML=`<div class="avatar">${esc(b.emoji||'🤖')}</div><div class="info"><strong>${esc(b.name)}</strong><p>${esc(desc)}</p></div><span class="meta">BOT</span>`;d.onclick=()=>openChat(b.id);return d}
+function draw(){let cr=document.getElementById('chatRows'),br=document.getElementById('botRows');cr.innerHTML='';br.innerHTML='';let ids=Object.keys(state.chats).filter(id=>state.chats[id].length);if(!ids.length)cr.innerHTML='<div class="empty">Suas conversas aparecerão aqui.<br>Escolha um personagem para começar 💚</div>';ids.forEach(id=>{let b=state.bots.find(x=>x.id===id);if(b){let last=state.chats[id].slice(-1)[0];cr.appendChild(row(b,last.text))}});state.bots.forEach(b=>br.appendChild(row(b,b.personality)))}
+function createBot(){
+  const name=document.getElementById('newName').value.trim();
+  const personality=document.getElementById('newPersonality').value.trim();
+  if(!name||!personality){alert('Preencha o nome e a personalidade.');return;}
+  state.bots.push({
+    id:'b'+Date.now(),name,
+    emoji:document.getElementById('newEmoji').value.trim()||'🤖',
+    personality,
+    story:document.getElementById('newStory').value.trim(),
+    memory:'',
+    preview:'Seu personagem está pronto para conversar!'
+  });
+  ['newName','newEmoji','newPersonality','newStory'].forEach(id=>document.getElementById(id).value='');
+  persist();tab('discover');alert('Personagem criado e salvo neste aparelho!');
+}
+function openChat(id){
+  current=id;
+  if(!state.chats[id])state.chats[id]=[];
+  let b=state.bots.find(x=>x.id===id);
+  if(!b){alert('Não encontrei esse personagem. Atualize a página e tente novamente.');return;}
+  if(!state.chats[id].length)state.chats[id].push({mine:false,text:b.preview||'Olá! Vamos conversar?'});
+  persist();
+  document.getElementById('header').classList.add('hidden');
+  document.getElementById('main').classList.add('hidden');
+  document.getElementById('chat').classList.remove('hidden');
+  document.getElementById('activeName').textContent=b.name;
+  document.getElementById('activeEmoji').textContent=b.emoji||'🤖';
+  messagesDraw();
+}
+function back(){current=null;tab('chats')}
+function messagesDraw(){let el=document.getElementById('messages');el.innerHTML='';(state.chats[current]||[]).forEach(m=>{let d=document.createElement('div');d.className='bubble'+(m.mine?' mine':'');d.textContent=m.text;let tm=document.createElement('span');tm.className='time';tm.textContent=m.time||'agora';d.appendChild(tm);el.appendChild(d)});el.scrollTop=el.scrollHeight}
+function buildCharacterContext(b){
+  return [
+    'PERSONAGEM: '+(b.name||'Personagem'),
+    'PERSONALIDADE: '+(b.personality||'Não definida'),
+    'HISTÓRIA: '+(b.story||'Não definida'),
+    'LEMBRANÇAS IMPORTANTES: '+(b.memory||'Nenhuma lembrança adicionada'),
+    'HISTÓRICO RECENTE: '+(state.chats[current]||[]).slice(-12).map(m=>(m.mine?'Usuário: ':'Personagem: ')+m.text).join('\\n')
+  ].join('\\n\\n');
+}
+function demoCharacterReply(b,v){
+  const lower=v.toLowerCase();
+  const history=state.chats[current]||[];
+  const earlierUsers=history.filter(m=>m.mine).slice(-5,-1).map(m=>m.text);
+  const clean=v.replace(/\s+/g,' ').trim();
+  const short=clean.length>105?clean.slice(0,102)+'…':clean;
+  const name=b.name||'';
+  const style=(b.personality||'').toLowerCase();
+  const memory=(b.memory||'').trim();
+
+  const choose=(arr)=>{
+    const recent=history.slice(-6).filter(m=>!m.mine).map(m=>m.text);
+    const fresh=arr.filter(x=>!recent.includes(x));
+    const pool=fresh.length?fresh:arr;
+    return pool[Math.floor(Math.random()*pool.length)];
+  };
+
+  if(/^(oi+|olá+|ola+|e aí|eai|bom dia|boa tarde|boa noite)[!. ]*$/i.test(clean)){
+    return choose([
+      'Oii! Que bom que você apareceu. Como foi seu dia até agora?',
+      'Ei! Estava por aqui. Aconteceu alguma coisa interessante hoje?',
+      'Olá! 😊 Me conta: como você está chegando nessa conversa hoje?'
+    ]);
+  }
+  if(/quem é você|seu nome/.test(lower)){
+    return 'Eu sou '+name+'. '+(b.personality||'Tenho meu próprio jeito de conversar.')+' '+(b.story?'Minha história é: '+b.story:'');
+  }
+  if(/lembra|recorda/.test(lower)){
+    return memory?'Lembro do que você registrou: '+memory+'. Tem mais alguma coisa dessa história que você quer acrescentar?':'Ainda não tenho lembranças salvas sobre isso. Se quiser, use o botão 🧠 Memória para registrar algo importante.';
+  }
+  if(/tchau|até mais|vou sair|preciso ir/.test(lower)){
+    return choose(['Até mais! Quando voltar, podemos continuar de onde paramos.','Tudo bem, cuide das suas coisas. Depois continuamos nossa conversa!','Até logo! Foi bom conversar com você.']);
+  }
+
+  const topics=[
+    {re:/escola|prova|professor|aula|estudo|trabalho/.test(lower), replies:[
+      'Parece que isso está ocupando bastante espaço no seu dia. Qual parte está sendo mais difícil ou interessante?',
+      'Entendi. O que aconteceu exatamente na escola que fez você pensar nisso?',
+      'Quero entender melhor: isso é algo que já vinha acontecendo ou foi uma situação de hoje?'
+    ]},
+    {re:/amigo|amizade|colega|briga|discussão/.test(lower), replies:[
+      'Pelo que você contou, essa relação parece importante. Como você se sentiu depois do que aconteceu?',
+      'Entendi seu lado. Você acha que a outra pessoa percebeu como isso te afetou?',
+      'O que você gostaria que tivesse acontecido de diferente nessa situação?'
+    ]},
+    {re:/família|mãe|pai|irmão|irmã|casa/.test(lower), replies:[
+      'Família pode trazer sentimentos bem misturados. O que mais chamou sua atenção nessa situação?',
+      'Entendi. Isso costuma acontecer ou foi algo fora do comum?',
+      'Quero acompanhar a história com cuidado. O que aconteceu depois?'
+    ]},
+    {re:/feliz|alegre|animad|consegui|deu certo|vitória/.test(lower), replies:[
+      'Que notícia boa! O que foi a melhor parte desse momento para você?',
+      'Adorei saber disso! Você já esperava que fosse dar certo ou foi surpresa?',
+      'Isso merece ser comemorado. O que tornou esse momento tão especial?'
+    ]},
+    {re:/triste|chatead|nervos|ansios|medo|preocup/.test(lower), replies:[
+      'Obrigado por confiar em mim para contar. O que está pesando mais para você agora?',
+      'Parece que isso mexeu com você. Quer me contar o que aconteceu antes de se sentir assim?',
+      'Não precisa explicar tudo de uma vez. Qual é a parte que você mais gostaria que eu entendesse?'
+    ]},
+    {re:/música|musica|filme|série|serie|livro|jogo/.test(lower), replies:[
+      'Boa! O que mais te prende nisso: a história, os personagens ou a sensação que te dá?',
+      'Quero saber mais. Você tem algum favorito ou está descobrindo agora?',
+      'Isso combina com uma conversa longa! O que você recomendaria primeiro?'
+    ]}
+  ];
+  const topic=topics.find(t=>t.re);
+  if(topic) return choose(topic.replies);
+
+  if(clean.endsWith('?')){
+    return choose([
+      'Boa pergunta. Antes de te responder, quero entender uma coisa: o que você já pensa sobre isso?',
+      'Posso pensar nisso com você. Você está perguntando por curiosidade ou aconteceu algo relacionado?',
+      'Essa pergunta tem alguns lados. Qual parte dela é mais importante para você?'
+    ]);
+  }
+
+  if(earlierUsers.length && earlierUsers.some(x=>x.toLowerCase()===lower)){
+    return choose(['Você comentou isso há pouco. Tem algum detalhe novo que ainda não exploramos?','Quero evitar ficar repetindo a mesma coisa. O que mudou desde a última vez que você falou disso?']);
+  }
+
+  if(/engraç|humor|brincalh/.test(style)){
+    return choose(['Olha, isso abriu umas possibilidades na minha cabeça 😄 Qual foi a parte mais inesperada?','Tenho uma teoria sobre isso, mas primeiro quero ouvir sua versão completa.','Certo, agora fiquei curioso: e depois, o que aconteceu?']);
+  }
+  if(/acolhed|gentil|carinhos/.test(style)){
+    return choose(['Estou prestando atenção no que você está contando. O que isso significa para você?','Entendi. Quero conhecer melhor seu ponto de vista, sem tirar conclusões precipitadas.','Obrigado por dividir isso comigo. Qual detalhe você acha que eu não posso deixar passar?']);
+  }
+  if(/corajos|criativ|aventur/.test(style)){
+    return choose(['Isso pode render uma boa história. Qual seria seu próximo passo?','Vamos explorar essa ideia: o que você imagina que aconteceria se continuasse?','Tem algo interessante aí. Qual detalhe ainda falta descobrir?']);
+  }
+  return choose([
+    'Quero entender melhor antes de tirar uma conclusão. Pode me contar um pouco mais sobre essa parte: “'+short+'”?',
+    'O que você contou me deixou com uma dúvida: qual foi o detalhe mais importante para você?',
+    'Vamos por partes. O que aconteceu primeiro e como isso foi se desenrolando?',
+    'Entendi o que você quis dizer. O que você gostaria que eu percebesse nessa situação?'
+  ]);
+}
+function send(){
+  let inp=document.getElementById('say'),v=inp.value.trim();
+  if(!v||!current)return;
+  state.chats[current].push({mine:true,text:v});
+  inp.value='';persist();messagesDraw();
+  let b=state.bots.find(x=>x.id===current);
+  const context=buildCharacterContext(b);
+  // Estrutura de contexto preparada para uma futura integração autorizada.
+  // Esta versão não envia mensagens para serviços externos nem usa uma API.
+  console.debug('Contexto do personagem preparado:',context);
+  const typing=document.createElement('div');
+  typing.className='bubble';typing.id='typingIndicator';typing.textContent=b.name+' está digitando…';
+  document.getElementById('messages').appendChild(typing);
+  document.getElementById('messages').scrollTop=document.getElementById('messages').scrollHeight;
+  setTimeout(()=>{
+    const indicator=document.getElementById('typingIndicator');
+    if(indicator)indicator.remove();
+    if(!current)return;
+    state.chats[current].push({mine:false,text:demoCharacterReply(b,v)});
+    persist();messagesDraw();
+  },650);
+}
+function openMemory(){let b=state.bots.find(x=>x.id===current);document.getElementById('memoryText').value=b.memory||'';document.getElementById('memoryModal').classList.add('show')}
+function closeMemory(){document.getElementById('memoryModal').classList.remove('show')}
+function saveMemory(){let b=state.bots.find(x=>x.id===current);b.memory=document.getElementById('memoryText').value.trim();persist();closeMemory();alert('Lembranças salvas neste aparelho!')}
+document.getElementById('chatSearch').addEventListener('input',e=>filterRows('chatRows',e.target.value));
+document.getElementById('botSearch').addEventListener('input',e=>filterRows('botRows',e.target.value));
+function filterRows(id,q){[...document.getElementById(id).children].forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q.toLowerCase())?'flex':'none')}
+draw();
+</script></body></html>
